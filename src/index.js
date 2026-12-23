@@ -114,7 +114,7 @@ client.on("interactionCreate", async (interaction) => {
       await executeCommand(interaction, { stickyCache });
     } else if (interaction.isButton()) {
       await handleButton(interaction);
-    } else if (interaction.isStringSelectMenu()) {
+    } else if (interaction.isStringSelectMenu() || interaction.isUserSelectMenu()) {
       await handleSelectMenu(interaction);
     } else if (interaction.isModalSubmit()) {
       await handleModal(interaction);

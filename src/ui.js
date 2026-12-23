@@ -10,6 +10,7 @@ const {
   SeparatorSpacingSize,
   StringSelectMenuBuilder,
   TextDisplayBuilder,
+  UserSelectMenuBuilder,
 } = require("discord.js");
 const {
   COLORS,
@@ -519,6 +520,60 @@ function buildHelpPanel(config) {
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${SHOP_FOOTER} • Components V2`));
 }
 
+function buildLegitAdminPanel(config, votes = []) {
+  const yesVotes = votes.filter((v) => v.vote === "yes");
+  const noVotes = votes.filter((v) => v.vote === "no");
+
+  const yesLines = yesVotes.length
+    ? yesVotes.slice(0, 25).map((v) => `<@${v.user_id}> (\`${v.user_id}\`)`).join("\n")
+    : "_No Yes votes yet_";
+  const noLines = noVotes.length
+    ? noVotes.slice(0, 25).map((v) => `<@${v.user_id}> (\`${v.user_id}\`)`).join("\n")
+    : "_No No votes yet_";
+
+  const container = new ContainerBuilder()
+    .setAccentColor(COLORS.PRIMARY)
+    .addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(
+        `### 🛡️ LEGIT VOTES MANAGER\n\n` +
+          `✅ **Voted Yes (${yesVotes.length})**\n${yesLines}\n\n` +
+          `❌ **Voted No (${noVotes.length})**\n${noLines}`
+      )
+    )
+    .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true));
+
+  if (votes.length > 0) {
+    container.addActionRowComponents(
+      new ActionRowBuilder().addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId("ormo:legit_admin_remove")
+          .setPlaceholder("🗑️ Pick a member to remove their legit vote...")
+          .addOptions(
+            votes.slice(0, 25).map((v) => ({
+              label: `${v.vote.toUpperCase()} — ${v.user_id}`,
+              description: `Remove ${v.vote.toUpperCase()} vote for ${v.user_id}`,
+              value: v.user_id,
+            }))
+          )
+      )
+    );
+  }
+
+  container
+    .addActionRowComponents(
+      new ActionRowBuilder().addComponents(
+        new UserSelectMenuBuilder()
+          .setCustomId("ormo:legit_admin_add_yes")
+          .setPlaceholder("✔️ Pick a member to add a Yes vote...")
+          .setMinValues(1)
+          .setMaxValues(1)
+      )
+    )
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${SHOP_FOOTER}`));
+
+  return container;
+}
+
 module.exports = {
   v2Payload,
   v2Ephemeral,
@@ -529,6 +584,7 @@ module.exports = {
   buildAutoRolePanel,
   buildRefundPolicyPanel,
   buildLegitPanel,
+  buildLegitAdminPanel,
   buildRestockAlert,
   buildTicketWelcome,
   buildMyOrdersPanel,

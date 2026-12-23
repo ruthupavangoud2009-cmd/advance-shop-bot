@@ -16,6 +16,7 @@ const {
   buildNotice,
   buildCatalogPanel,
   buildLegitPanel,
+  buildLegitAdminPanel,
   buildTicketWelcome,
   buildMyOrdersPanel,
 } = require("../ui");
@@ -401,6 +402,28 @@ async function handleSelectMenu(interaction) {
       db.getServices(guild.id),
     ]);
     return interaction.update(v2Payload(buildCatalogPanel(config, categories, services, selected)));
+  }
+
+  if (customId === "ormo:legit_admin_remove") {
+    if (!isStaff(interaction.member, config)) {
+      return interaction.reply(v2Ephemeral(buildNotice("Staff Only", "Only staff can manage legit votes.", COLORS.DANGER)));
+    }
+    const targetUserId = values[0];
+    await db.removeLegitVote(guild.id, targetUserId);
+    const votes = await db.getLegitVotes(guild.id);
+    await interaction.update(v2Payload(buildLegitAdminPanel(config, votes)));
+    return;
+  }
+
+  if (customId === "ormo:legit_admin_add_yes") {
+    if (!isStaff(interaction.member, config)) {
+      return interaction.reply(v2Ephemeral(buildNotice("Staff Only", "Only staff can manage legit votes.", COLORS.DANGER)));
+    }
+    const targetUserId = values[0];
+    await db.castLegitVote(guild.id, targetUserId, "yes");
+    const votes = await db.getLegitVotes(guild.id);
+    await interaction.update(v2Payload(buildLegitAdminPanel(config, votes)));
+    return;
   }
 
   if (customId === "ormo:catalog_buy") {

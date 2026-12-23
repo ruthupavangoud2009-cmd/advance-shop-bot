@@ -329,6 +329,28 @@ async function getLegitStats(guildId) {
   return { yes, no, total, pct };
 }
 
+async function getLegitVotes(guildId) {
+  const db = requireDb();
+  const { data, error } = await db
+    .from("ormo_legit_votes")
+    .select("user_id, vote, voted_at")
+    .eq("guild_id", guildId)
+    .order("voted_at", { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+
+async function removeLegitVote(guildId, userId) {
+  const db = requireDb();
+  const { error } = await db
+    .from("ormo_legit_votes")
+    .delete()
+    .eq("guild_id", guildId)
+    .eq("user_id", userId);
+  if (error) throw error;
+  return getLegitStats(guildId);
+}
+
 async function addVouch(payload) {
   const db = requireDb();
   const { data, error } = await db
@@ -453,6 +475,8 @@ module.exports = {
   getShopStats,
   castLegitVote,
   getLegitStats,
+  getLegitVotes,
+  removeLegitVote,
   addVouch,
   setSticky,
   updateStickyMessageId,

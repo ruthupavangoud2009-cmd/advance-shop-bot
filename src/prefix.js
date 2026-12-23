@@ -11,6 +11,7 @@ const {
   buildAutoRolePanel,
   buildRefundPolicyPanel,
   buildLegitPanel,
+  buildLegitAdminPanel,
   buildMyOrdersPanel,
   buildVouchCard,
   buildStatsPanel,
@@ -343,6 +344,11 @@ async function handlePrefixCommand(message, { stickyCache } = {}) {
     if (cmd === "legitpanel") {
       const stats = await db.getLegitStats(guild.id);
       await channel.send(v2Payload(buildLegitPanel(config, stats)));
+      return true;
+    }
+    if (cmd === "legitvotes" || cmd === "legitmanage") {
+      const votes = await db.getLegitVotes(guild.id);
+      await channel.send(v2Payload(buildLegitAdminPanel(config, votes)));
       return true;
     }
 
