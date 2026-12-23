@@ -17,6 +17,9 @@ importers:
       dotenv:
         specifier: ^16.4.7
         version: 16.6.1
+      shoukaku:
+        specifier: ^4.3.0
+        version: 4.3.0
 
 packages:
 
@@ -128,6 +131,10 @@ packages:
 
   magic-bytes.js@1.14.2:
     resolution: {integrity: sha512-DgMu63g91qfquJ970apWGSJ94+Y/Ez+t+pvz9rU4uwo+p8thDKEYoFFzhcZ8ONp4wDNdfR1chyeVWpaFzf5H1Q==}
+
+  shoukaku@4.3.0:
+    resolution: {integrity: sha512-jMEqVKvquGEqysnOL7a1hmnOAEJO47kTLoS7cGJLbIya3olSlFkMq7jbrrENijnx8fujXvMgUmQqwEdQk/Rkug==}
+    engines: {node: '>=18.0.0', npm: '>=7.0.0'}
 
   ts-mixer@6.0.4:
     resolution: {integrity: sha512-ufKpbmrugz5Aou4wcr5Wc1UUFWOLhq+Fm6qa6P0w0K5Qw2yhaUoiWszhCVuNQyNwrlGiscHOmqYoAox1PtvgjA==}
@@ -291,6 +298,13 @@ snapshots:
   lodash@4.18.1: {}
 
   magic-bytes.js@1.14.2: {}
+
+  shoukaku@4.3.0:
+    dependencies:
+      ws: 8.23.4
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
 
   ts-mixer@6.0.4: {}
 

@@ -9,6 +9,8 @@ const {
 const { PORT, COLORS } = require("./config");
 const { commands, executeCommand } = require("./commands");
 const db = require("./db");
+const music = require("./music");
+const { handlePrefixCommand } = require("./prefix");
 const {
   handleButton,
   handleSelectMenu,
@@ -36,9 +38,12 @@ const client = new Client({
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMembers,
     GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.GuildVoiceStates,
     GatewayIntentBits.MessageContent,
   ],
 });
+
+music.initMusic(client);
 
 client.once("ready", async () => {
   console.log(`[ormo-shop] Logged in as ${client.user.tag} (${client.guilds.cache.size} guilds)`);
@@ -62,6 +67,11 @@ client.once("ready", async () => {
 
 client.on("messageCreate", async (message) => {
   if (!message.guild || message.author.bot) return;
+
+  // Handle prefix commands first
+  const handled = await handlePrefixCommand(message, { stickyCache });
+  if (handled) return;
+
   const channelId = message.channel.id;
 
   let sticky = stickyCache.get(channelId);

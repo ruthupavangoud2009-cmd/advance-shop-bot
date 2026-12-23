@@ -9,6 +9,7 @@ const {
 } = require("discord.js");
 const { COLORS, isStaff } = require("../config");
 const db = require("../db");
+const music = require("../music");
 const {
   v2Payload,
   v2Ephemeral,
@@ -272,6 +273,37 @@ async function handleButton(interaction) {
     const stats = await db.castLegitVote(guild.id, user.id, vote);
     await interaction.update(v2Payload(buildLegitPanel(config, stats)));
     return;
+  }
+
+  // Music player controls
+  if (customId.startsWith("ormo:m_")) {
+    const q = music.getQueue(guild.id);
+    if (!q) {
+      return interaction.reply(
+        v2Ephemeral(buildNotice("Not Playing", "No active music session.", COLORS.WARNING))
+      );
+    }
+    if (customId === "ormo:m_pause") {
+      await q.player.setPaused(!q.player.paused);
+      return interaction.update(v2Payload(music.buildNowPlaying(q)));
+    }
+    if (customId === "ormo:m_skip") {
+      await q.player.stopTrack();
+      return interaction.reply(v2Ephemeral(buildNotice("Skipped ⏭️", "Skipped to next track.", COLORS.INFO)));
+    }
+    if (customId === "ormo:m_loop") {
+      const order = ["off", "track", "queue"];
+      q.loop = order[(order.indexOf(q.loop) + 1) % order.length];
+      return interaction.update(v2Payload(music.buildNowPlaying(q)));
+    }
+    if (customId === "ormo:m_shuffle") {
+      music.shuffleQueue(q);
+      return interaction.reply(v2Ephemeral(buildNotice("Shuffled 🔀", `Shuffled **${q.queue.length}** tracks.`, COLORS.SUCCESS)));
+    }
+    if (customId === "ormo:m_stop") {
+      await music.stopMusic(guild.id);
+      return interaction.reply(v2Payload(buildNotice("Stopped ⏹️", "Cleared queue and disconnected.", COLORS.DANGER)));
+    }
   }
 
   // Ticket action buttons
