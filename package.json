@@ -1,0 +1,25 @@
+{
+  "name": "ormo-shop-manager",
+  "version": "1.0.0",
+  "description": "Ormo Shop Manager — Advanced Discord Shop Bot with Components V2 UI, auto-naming tickets, auto-buy catalog, restock alerts, legit check, vouches, and Kyoka Ecosystem Supabase integration.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "keywords": [
+    "discord",
+    "shop-bot",
+    "ormo-shop",
+    "kyoka-ecosystem",
+    "components-v2",
+    "supabase",
+    "tickets"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "discord.js": "^14.22.1",
+    "dotenv": "^16.4.7"
+  }
+}
