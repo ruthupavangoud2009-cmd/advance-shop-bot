@@ -8,12 +8,17 @@ const {
 } = require("discord.js");
 const { PORT, COLORS } = require("./config");
 const { commands, executeCommand } = require("./commands");
+const db = require("./db");
 const {
   handleButton,
   handleSelectMenu,
   handleModal,
 } = require("./handlers/interactions");
 const { v2Ephemeral, buildNotice } = require("./ui");
+
+// Per-channel debounce timers for sticky notes (normal messages, NOT Components V2)
+const stickyTimers = new Map();
+const stickyCache = new Map();
 
 const token =
   process.env.DISCORD_TOKEN ||
@@ -55,10 +60,48 @@ client.once("ready", async () => {
   }
 });
 
+client.on("messageCreate", async (message) => {
+  if (!message.guild || message.author.bot) return;
+  const channelId = message.channel.id;
+
+  let sticky = stickyCache.get(channelId);
+  if (sticky === undefined) {
+    try {
+      sticky = await db.getSticky(channelId);
+      stickyCache.set(channelId, sticky || null);
+    } catch {
+      return;
+    }
+  }
+  if (!sticky) return;
+
+  if (stickyTimers.has(channelId)) clearTimeout(stickyTimers.get(channelId));
+  stickyTimers.set(
+    channelId,
+    setTimeout(async () => {
+      stickyTimers.delete(channelId);
+      try {
+        const latest = stickyCache.get(channelId);
+        if (!latest) return;
+        if (latest.last_message_id) {
+          await message.channel.messages.delete(latest.last_message_id).catch(() => {});
+        }
+        // Normal message type (NOT Components V2)
+        const sent = await message.channel.send({ content: latest.content });
+        latest.last_message_id = sent.id;
+        stickyCache.set(channelId, latest);
+        await db.updateStickyMessageId(channelId, sent.id).catch(() => {});
+      } catch (err) {
+        console.error("[ormo-sticky] Error refreshing sticky:", err.message);
+      }
+    }, 2500)
+  );
+});
+
 client.on("interactionCreate", async (interaction) => {
   try {
     if (interaction.isChatInputCommand()) {
-      await executeCommand(interaction);
+      await executeCommand(interaction, { stickyCache });
     } else if (interaction.isButton()) {
       await handleButton(interaction);
     } else if (interaction.isStringSelectMenu()) {

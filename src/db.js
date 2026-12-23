@@ -340,6 +340,95 @@ async function addVouch(payload) {
   return data;
 }
 
+async function setSticky(guildId, channelId, content, updatedBy, lastMessageId = null) {
+  const db = requireDb();
+  const { data, error } = await db
+    .from("ormo_stickies")
+    .upsert(
+      {
+        channel_id: channelId,
+        guild_id: guildId,
+        content,
+        last_message_id: lastMessageId,
+        updated_by: updatedBy,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "channel_id" }
+    )
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+async function updateStickyMessageId(channelId, lastMessageId) {
+  const db = requireDb();
+  await db
+    .from("ormo_stickies")
+    .update({ last_message_id: lastMessageId })
+    .eq("channel_id", channelId);
+}
+
+async function getSticky(channelId) {
+  const db = requireDb();
+  const { data, error } = await db
+    .from("ormo_stickies")
+    .select("*")
+    .eq("channel_id", channelId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+async function getAllStickies(guildId = null) {
+  const db = requireDb();
+  let query = db.from("ormo_stickies").select("*");
+  if (guildId) query = query.eq("guild_id", guildId);
+  const { data, error } = await query;
+  if (error) throw error;
+  return data || [];
+}
+
+async function removeSticky(channelId) {
+  const db = requireDb();
+  const { error } = await db.from("ormo_stickies").delete().eq("channel_id", channelId);
+  if (error) throw error;
+}
+
+async function addWarning(guildId, userId, moderatorId, reason) {
+  const db = requireDb();
+  const { data, error } = await db
+    .from("ormo_warnings")
+    .insert({ guild_id: guildId, user_id: userId, moderator_id: moderatorId, reason })
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+async function getWarnings(guildId, userId) {
+  const db = requireDb();
+  const { data, error } = await db
+    .from("ormo_warnings")
+    .select("*")
+    .eq("guild_id", guildId)
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(15);
+  if (error) throw error;
+  return data || [];
+}
+
+async function clearWarnings(guildId, userId) {
+  const db = requireDb();
+  const { error } = await db
+    .from("ormo_warnings")
+    .delete()
+    .eq("guild_id", guildId)
+    .eq("user_id", userId);
+  if (error) throw error;
+}
+
 module.exports = {
   supabase,
   getConfig,
@@ -365,4 +454,12 @@ module.exports = {
   castLegitVote,
   getLegitStats,
   addVouch,
+  setSticky,
+  updateStickyMessageId,
+  getSticky,
+  getAllStickies,
+  removeSticky,
+  addWarning,
+  getWarnings,
+  clearWarnings,
 };

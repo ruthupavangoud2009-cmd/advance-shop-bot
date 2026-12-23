@@ -508,7 +508,11 @@ function buildHelpPanel(config) {
           `> \`/restock\` — Announce a restock and ping the Restock role\n` +
           `> \`/ticket\` — Claim, rename, add/remove user, transcript, or close a ticket\n` +
           `> \`/order stats\` — View live shop revenue/ticket/vouch stats\n` +
-          `> \`/emojis\` — View or override emojis with animated custom emojis`
+          `> \`/emojis\` — View or override emojis with animated custom emojis\n` +
+          `> \`/say\` — Send a normal message as the bot\n` +
+          `> \`/sticky\` — Set/remove/list normal-message sticky notes\n` +
+          `> \`/mod\` — Ban, unban, kick, timeout, purge, lock, unlock, slowmode, warn\n` +
+          `> \`/announce\` • \`/dm\` • \`/role\` • \`/bot\` — Announcements, customer DMs, roles & bot info`
       )
     )
     .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))

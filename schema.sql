@@ -101,3 +101,23 @@ create index if not exists idx_ormo_services_guild on ormo_services (guild_id, c
 create index if not exists idx_ormo_tickets_guild_user on ormo_tickets (guild_id, user_id);
 create index if not exists idx_ormo_orders_guild_user on ormo_orders (guild_id, user_id);
 create index if not exists idx_ormo_vouches_guild on ormo_vouches (guild_id);
+
+create table if not exists ormo_stickies (
+  channel_id text primary key,
+  guild_id text not null,
+  content text not null,
+  last_message_id text,
+  updated_by text,
+  updated_at timestamptz default now()
+);
+
+create table if not exists ormo_warnings (
+  id serial primary key,
+  guild_id text not null,
+  user_id text not null,
+  moderator_id text not null,
+  reason text not null,
+  created_at timestamptz default now()
+);
+
+create index if not exists idx_ormo_warnings_guild_user on ormo_warnings (guild_id, user_id);
